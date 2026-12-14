@@ -39,6 +39,8 @@ button.main:active{transform:scale(.97)}
 button.alt{border:1px solid rgba(255,255,255,.2);background:transparent;color:var(--mut);border-radius:18px;padding:12px;font-size:15px;cursor:pointer}
 .drop{position:fixed;top:-20px;font-size:22px;pointer-events:none;animation:fall 1.1s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh)}}
+.conf{position:fixed;top:-30px;font-size:24px;pointer-events:none;z-index:9;animation:fall2 2.4s ease-in forwards}
+@keyframes fall2{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
 </head>
 <body>
@@ -94,7 +96,7 @@ var count = 0, last = Date.now(), demo = false, retort = "";
 try { var s = JSON.parse(localStorage.getItem("water") || "null"); if (s && s.day === new Date().toDateString()) { count = s.count; last = s.last; } } catch (e) {}
 function save() { try { localStorage.setItem("water", JSON.stringify({ day: new Date().toDateString(), count: count, last: last })); } catch (e) {} }
 function $(id) { return document.getElementById(id); }
-function level() { var step = demo ? 8 : 1800; return Math.min(6, Math.floor((Date.now() - last) / 1000 / step)); }
+function level() { if (count >= GOAL) return 0; var step = demo ? 8 : 1800; return Math.min(6, Math.floor((Date.now() - last) / 1000 / step)); }
 function render() {
   var l = level(), pct = Math.min(1, count / GOAL);
   $("water").setAttribute("transform", "translate(0," + (240 - pct * 215) + ")");
@@ -106,8 +108,13 @@ function render() {
   $("brow1").setAttribute("d", l >= 5 ? "M-38 -10 L-16 -20" : "M-36 -16 L-16 -16");
   $("brow2").setAttribute("d", l >= 5 ? "M38 -10 L16 -20" : "M16 -16 L36 -16");
   $("glass").setAttribute("class", l >= 5 ? "shake" : "bob");
-  $("tag").textContent = LEVELS[l][0];
-  $("msg").textContent = retort && l < 6 ? retort : LEVELS[l][1];
+  if (count >= GOAL) {
+    $("tag").textContent = count === GOAL ? "Норма выполнена" : "Перебор";
+    $("msg").textContent = count === GOAL ? "Я так горжусь тобой, что аж переливаюсь. 🏆" : count < GOAL + 3 ? "Сверх нормы! Ты уже не человек, а фонтан." : "Ты как аквариум. Остановись. Рыбы завидуют. 🐟";
+  } else {
+    $("tag").textContent = LEVELS[l][0];
+    $("msg").textContent = retort && l < 6 ? retort : LEVELS[l][1];
+  }
   $("fill").style.width = pct * 100 + "%";
   $("cnt").textContent = count + " / " + GOAL;
 }
@@ -121,12 +128,26 @@ function rain() {
     setTimeout(function (x) { x.remove(); }.bind(null, d), 1700);
   }
 }
+function confetti() {
+  var E = ["🎉", "🎊", "✨", "💧", "⭐", "🏆"];
+  for (var i = 0; i < 45; i++) {
+    var d = document.createElement("div");
+    d.className = "conf";
+    d.textContent = E[Math.floor(Math.random() * E.length)];
+    d.style.left = Math.random() * 100 + "vw";
+    d.style.fontSize = 18 + Math.random() * 18 + "px";
+    d.style.animationDelay = Math.random() * 0.8 + "s";
+    d.style.animationDuration = 1.8 + Math.random() * 1.4 + "s";
+    document.body.appendChild(d);
+    setTimeout(function (x) { x.remove(); }.bind(null, d), 3600);
+  }
+}
 $("drink").onclick = function () {
   count++; last = Date.now(); retort = "";
   save(); rain();
   if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {} }
   render();
-  if (count === GOAL) $("msg").textContent = "Норма выполнена! Я так горжусь тобой, что аж переливаюсь. 🏆";
+  if (count === GOAL) confetti();
 };
 $("later").onclick = function () {
   retort = RETORTS[Math.floor(Math.random() * RETORTS.length)];
