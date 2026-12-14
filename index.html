@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Попить воды</title>
+<meta name="claude:search" content="Мини-приложение для Telegram «Попить воды»: анимированный стакан с лицом пассивно-агрессивно напоминает пить воду, а чем дольше игнорируешь, тем драматичнее сообщения. Считает выпитые стаканы за день. Тёмный океанский дизайн, похоже на трекер воды.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg1:#06122b;--bg2:#0b3a66;--acc:#4de1ff;--txt:#eaf6ff;--mut:#9bc3dd;--card:rgba(255,255,255,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:radial-gradient(circle at 50% 0%,var(--bg2),var(--bg1) 70%) fixed;display:flex;justify-content:center}
+.app{width:100%;max-width:420px;padding:20px 20px 28px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;margin:0;letter-spacing:.3px}
+.chip{background:var(--card);border:1px solid rgba(255,255,255,.14);color:var(--mut);border-radius:20px;padding:6px 12px;font-size:12px;cursor:pointer}
+.chip.on{color:#06122b;background:var(--acc);border-color:var(--acc)}
+.stage{position:relative;width:230px;height:270px;margin-top:6px}
+.stage::before{content:"";position:absolute;inset:30px 10px 0;background:radial-gradient(circle,rgba(77,225,255,.35),transparent 65%);filter:blur(18px)}
+svg{position:relative;width:100%;height:100%;overflow:visible}
+.wave{animation:wv 3s linear infinite}
+@keyframes wv{to{transform:translateX(-60px)}}
+.shake{animation:sh .35s infinite}
+@keyframes sh{25%{transform:translateX(-3px) rotate(-1.5deg)}75%{transform:translateX(3px) rotate(1.5deg)}}
+.bob{animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.bubble{width:100%;min-height:92px;background:var(--card);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:16px 18px;backdrop-filter:blur(8px);position:relative}
+.bubble::before{content:"";position:absolute;top:-8px;left:50%;width:16px;height:16px;background:inherit;border-left:1px solid rgba(255,255,255,.14);border-top:1px solid rgba(255,255,255,.14);transform:translateX(-50%) rotate(45deg);background:#123f6a}
+.bubble b{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.bubble p{margin:0;font-size:17px;line-height:1.35}
+.meter{width:100%;display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2aa7ff,var(--acc));border-radius:6px;transition:width .6s}
+.meter span{font-size:14px;color:var(--mut);min-width:64px;text-align:right}
+.btns{width:100%;display:flex;flex-direction:column;gap:10px}
+button.main{border:0;border-radius:18px;padding:16px;font-size:18px;font-weight:700;color:#06122b;background:linear-gradient(135deg,#7df0ff,#2aa7ff);box-shadow:0 8px 24px rgba(42,167,255,.45);cursor:pointer;transition:transform .12s}
+button.main:active{transform:scale(.97)}
+button.alt{border:1px solid rgba(255,255,255,.2);background:transparent;color:var(--mut);border-radius:18px;padding:12px;font-size:15px;cursor:pointer}
+.drop{position:fixed;top:-20px;font-size:22px;pointer-events:none;animation:fall 1.1s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><h1>💧 Попить воды</h1><div class="chip" id="demo">Демо-скорость</div></div>
+  <div class="stage" id="stage">
+    <svg viewBox="0 0 230 270" class="bob" id="glass">
+      <defs>
+        <clipPath id="clip"><path d="M40 20 H190 L172 250 Q171 262 159 262 H71 Q59 262 58 250 Z"/></clipPath>
+        <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7df0ff"/><stop offset="1" stop-color="#1b84e0"/></linearGradient>
+      </defs>
+      <g clip-path="url(#clip)">
+        <rect width="230" height="270" fill="rgba(255,255,255,.06)"/>
+        <g id="water" style="transition:transform .8s ease" transform="translate(0,230)">
+          <path class="wave" d="M-60 0 Q-45 -10 -30 0 T0 0 T30 0 T60 0 T90 0 T120 0 T150 0 T180 0 T210 0 T240 0 T270 0 V300 H-60Z" fill="url(#w)" opacity=".95"/>
+        </g>
+      </g>
+      <path d="M40 20 H190 L172 250 Q171 262 159 262 H71 Q59 262 58 250 Z" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M56 44 L66 220" stroke="rgba(255,255,255,.35)" stroke-width="6" stroke-linecap="round"/>
+      <g transform="translate(115 130)">
+        <circle cx="-26" cy="0" r="7" fill="#06122b"/><circle cx="26" cy="0" r="7" fill="#06122b"/>
+        <circle cx="-24" cy="-2" r="2.4" fill="#fff"/><circle cx="28" cy="-2" r="2.4" fill="#fff"/>
+        <path id="mouth" d="M-16 26 Q0 40 16 26" fill="none" stroke="#06122b" stroke-width="5" stroke-linecap="round"/>
+        <path id="tear" d="M-30 12 q-6 12 0 16 q6 -4 0 -16z" fill="#bff4ff" opacity="0"/>
+        <path id="brow1" d="M-36 -16 L-16 -16" stroke="#06122b" stroke-width="4" stroke-linecap="round" opacity="0"/>
+        <path id="brow2" d="M16 -16 L36 -16" stroke="#06122b" stroke-width="4" stroke-linecap="round" opacity="0"/>
+      </g>
+    </svg>
+  </div>
+  <div class="bubble"><b id="tag">Стакан</b><p id="msg"></p></div>
+  <div class="meter"><div class="bar"><i id="fill"></i></div><span id="cnt">0 / 8</span></div>
+  <div class="btns">
+    <button class="main" id="drink">Выпил(а) стакан 💧</button>
+    <button class="alt" id="later">Ну… пока нет</button>
+  </div>
+</div>
+<script>
+// В Telegram подключите перед этим скриптом: <script src="https://telegram.org/js/telegram-web-app.js"></script>
+var tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+var GOAL = 8;
+var LEVELS = [
+  ["Всё хорошо", "Привет! Я полный. Ты красавчик. Пока что."],
+  ["Лёгкий намёк", "Не хочу вмешиваться, но воду кто-то изобрёл. Просто к сведению."],
+  ["Тонкий вздох", "Ничего-ничего, я подожду. Я же стакан. У меня времени полно."],
+  ["Обида", "Кофе ты находишь, а про меня забыл(а). Интересный выбор."],
+  ["Драма", "Твои клетки уже пишут жалобу. Я видел(а) черновик. Там есть слово «жестокость»."],
+  ["Паника", "КАКТУСЫ ПЬЮТ ЧАЩЕ ТЕБЯ. Кактусы! Они живут в пустыне!"],
+  ["Финал", "Я СМОТРЮ НА ТЕБЯ ИЗ ПУСТОТЫ. ВЫПЕЙ. ВОДЫ. СЕЙЧАС. 😭"]
+];
+var RETORTS = ["Ладно. Я запомнил(а).", "Окей. Просто окей.", "Ага, «пока нет». Классика.", "Я не злюсь. Я просто мокну от слёз."];
+var MOUTHS = ["M-16 26 Q0 42 16 26","M-14 28 Q0 34 14 28","M-14 30 H14","M-14 34 Q0 24 14 34","M-16 36 Q0 20 16 36","M-14 36 Q0 16 14 36","M-14 22 Q0 56 14 22 Z"];
+var count = 0, last = Date.now(), demo = false, retort = "";
+try { var s = JSON.parse(localStorage.getItem("water") || "null"); if (s && s.day === new Date().toDateString()) { count = s.count; last = s.last; } } catch (e) {}
+function save() { try { localStorage.setItem("water", JSON.stringify({ day: new Date().toDateString(), count: count, last: last })); } catch (e) {} }
+function $(id) { return document.getElementById(id); }
+function level() { var step = demo ? 8 : 1800; return Math.min(6, Math.floor((Date.now() - last) / 1000 / step)); }
+function render() {
+  var l = level(), pct = Math.min(1, count / GOAL);
+  $("water").setAttribute("transform", "translate(0," + (240 - pct * 215) + ")");
+  $("mouth").setAttribute("d", MOUTHS[l]);
+  $("mouth").setAttribute("fill", l === 6 ? "#06122b" : "none");
+  $("tear").setAttribute("opacity", l >= 4 ? 1 : 0);
+  $("brow1").setAttribute("opacity", l >= 3 ? 1 : 0);
+  $("brow2").setAttribute("opacity", l >= 3 ? 1 : 0);
+  $("brow1").setAttribute("d", l >= 5 ? "M-38 -10 L-16 -20" : "M-36 -16 L-16 -16");
+  $("brow2").setAttribute("d", l >= 5 ? "M38 -10 L16 -20" : "M16 -16 L36 -16");
+  $("glass").setAttribute("class", l >= 5 ? "shake" : "bob");
+  $("tag").textContent = LEVELS[l][0];
+  $("msg").textContent = retort && l < 6 ? retort : LEVELS[l][1];
+  $("fill").style.width = pct * 100 + "%";
+  $("cnt").textContent = count + " / " + GOAL;
+}
+function rain() {
+  for (var i = 0; i < 14; i++) {
+    var d = document.createElement("div");
+    d.className = "drop"; d.textContent = "💧";
+    d.style.left = Math.random() * 100 + "vw";
+    d.style.animationDelay = Math.random() * .4 + "s";
+    document.body.appendChild(d);
+    setTimeout(function (x) { x.remove(); }.bind(null, d), 1700);
+  }
+}
+$("drink").onclick = function () {
+  count++; last = Date.now(); retort = "";
+  save(); rain();
+  if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {} }
+  render();
+  if (count === GOAL) $("msg").textContent = "Норма выполнена! Я так горжусь тобой, что аж переливаюсь. 🏆";
+};
+$("later").onclick = function () {
+  retort = RETORTS[Math.floor(Math.random() * RETORTS.length)];
+  if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.impactOccurred("heavy"); } catch (e) {} }
+  render();
+};
+$("demo").onclick = function () { demo = !demo; $("demo").classList.toggle("on", demo); retort = ""; last = Date.now(); render(); };
+setInterval(render, 1000);
+render();
+</script>
+</body>
+</html>
